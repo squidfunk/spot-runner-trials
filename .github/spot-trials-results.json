@@ -121,7 +121,8 @@
             "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
             "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
             "allocator": "standard"
-          }
+          },
+          "test_executable_sha256": "e901e97b6ea545c2fd8c7dbbbd9c9f20e8f632d2523cc309f7a9aa257b90dff9"
         },
         "cross": {
           "sha256": "b4a0e44665b0764845833ed932452e3e46f5d5ad8b55e824024667b21a9425cf",
@@ -132,17 +133,181 @@
             "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
             "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
             "allocator": "standard"
-          }
+          },
+          "test_executable_sha256": "a4b344f1c74cfb48929dd2429d0d3fb92d48007086d1e684f4ff3dbaf05b2ff4"
         }
       },
       "test_ca_removed": true,
       "test_ca_store": "LocalMachine/Root on disposable hosted VM",
-      "retained_cross_artifact_deleted": true
+      "retained_cross_artifact_deleted": true,
+      "native_confirmation": {
+        "compile_seconds": 1041.4370000000001,
+        "test_compile_seconds": 39.297000000000025,
+        "cargo_jobs": 4,
+        "cpu": {
+          "Name": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "NumberOfCores": 2,
+          "NumberOfLogicalProcessors": 4
+        },
+        "msvc": {
+          "VCToolsVersion": "14.52.37025",
+          "WindowsSDKVersion": "10.0.26100.0\\",
+          "VSCMD_ARG_HOST_ARCH": "x64",
+          "VSCMD_ARG_TGT_ARCH": "x64"
+        }
+      }
+    },
+    "windows-arm64": {
+      "run": 46265548660,
+      "url": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46265548660",
+      "helper_commit": "0653e7bf9457d4543c582bcb3a361c072f7559de",
+      "status": "passed",
+      "unit_tests_per_program": 32,
+      "unit_tests_ignored": 0,
+      "matched_unit_test_names": [
+        "module_path::tests::impl_allows_non_ascii_after_separator",
+        "module_path::tests::impl_panics_when_no_separator_exists - should panic",
+        "module_path::tests::impl_strips_first_segment",
+        "module_path::tests::macro_matches_module_path_suffix_here",
+        "module_path::tests::macro_matches_module_path_suffix_in_nested_module",
+        "nu_cow::tests::static_to_dynamic_roundtrip",
+        "quoting::tests::c1_controls_are_written_verbatim",
+        "quoting::tests::escape_quote_string_escapes_control_characters",
+        "quoting::tests::escape_quote_string_escapes_nul_as_backslash_zero",
+        "quoting::tests::escape_quote_string_still_escapes_quotes_and_backslashes",
+        "quoting::tests::needs_quoting_forces_a_nul_to_be_quoted",
+        "quoting::tests::needs_quoting_forces_control_characters_to_be_quoted",
+        "quoting::tests::raw_string_is_refused_when_the_value_has_a_nul",
+        "quoting::tests::raw_string_is_refused_when_the_value_has_control_characters",
+        "quoting::tests::raw_string_scales_hash_count_for_longer_sequences",
+        "quoting::tests::raw_string_uses_more_hashes_for_quote_hash_sequence",
+        "quoting::tests::raw_string_uses_more_hashes_when_content_starts_with_hash",
+        "quoting::tests::raw_string_uses_single_hash_when_safe",
+        "shared_cow::tests::try_into_owned_returns_shared_value_without_cloning",
+        "shared_cow::tests::try_into_owned_returns_unique_value",
+        "split_read::tests::all_empty",
+        "split_read::tests::complex_delimiter",
+        "split_read::tests::delimiter_spread_across_reads",
+        "split_read::tests::empty_delimiter - should panic",
+        "split_read::tests::simple",
+        "split_read::tests::with_empty_fields",
+        "strings::shared::tests::macro_works",
+        "strings::unique::tests::macro_works",
+        "sync::keyed_lazy_lock::tests::initializes_each_key_separately",
+        "sync::keyed_lazy_lock::tests::initializes_once_per_key",
+        "sync::keyed_lazy_lock::tests::initializes_once_with_concurrent_callers",
+        "sync::keyed_lazy_lock::tests::retains_value_address_after_rehash"
+      ],
+      "program_fixtures": [
+        "pipeline",
+        "json",
+        "csv",
+        "unicode file",
+        "process arguments and failure",
+        "sqlite",
+        "tls untrusted rejection",
+        "tls trusted request",
+        "tls hostname rejection"
+      ],
+      "features_match": true,
+      "dll_imports_match": true,
+      "dll_imports": {
+        "direct": [
+          "advapi32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "bcrypt.dll",
+          "bcryptprimitives.dll",
+          "combase.dll",
+          "crypt32.dll",
+          "iphlpapi.dll",
+          "kernel32.dll",
+          "netapi32.dll",
+          "ntdll.dll",
+          "ole32.dll",
+          "oleaut32.dll",
+          "pdh.dll",
+          "powrprof.dll",
+          "psapi.dll",
+          "secur32.dll",
+          "shell32.dll",
+          "user32.dll",
+          "userenv.dll",
+          "vcruntime140.dll",
+          "version.dll",
+          "ws2_32.dll"
+        ],
+        "delay": []
+      },
+      "programs": {
+        "native": {
+          "sha256": "d8ecbe9b1b6a993aabe2137f27771b62fa2b4134664071478716c0976e88146c",
+          "version": {
+            "version": "0.117.1",
+            "commit_hash": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+            "build_target": "aarch64-pc-windows-msvc",
+            "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+            "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
+            "allocator": "standard"
+          },
+          "test_executable_sha256": "29e9ec9e7f2f74f4bf08b6521a64c9315e7d42f93e7bdfe1efb5720ae4e85c04"
+        },
+        "cross": {
+          "sha256": "f1b0d7b5deabb0536df8f8f4d3f028463aae519fc005524dee0edd3912a1427d",
+          "version": {
+            "version": "0.117.1",
+            "commit_hash": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+            "build_target": "aarch64-pc-windows-msvc",
+            "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+            "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
+            "allocator": "standard"
+          },
+          "test_executable_sha256": "f05148fd50bc0c26182610562e7dd733c72d4adecc2664abeb00bd9484222ba8"
+        }
+      },
+      "test_ca_removed": true,
+      "test_ca_store": "LocalMachine/Root on disposable hosted VM",
+      "retained_cross_artifact_deleted": true,
+      "native_confirmation": {
+        "compile_seconds": 647.7037012999999,
+        "test_compile_seconds": 26.804674100000057,
+        "cargo_jobs": 4,
+        "cpu": {
+          "Name": "Cobalt 100",
+          "NumberOfCores": 4,
+          "NumberOfLogicalProcessors": 4
+        },
+        "msvc": {
+          "VCToolsVersion": "14.52.37025",
+          "WindowsSDKVersion": "10.0.26100.0\\",
+          "VSCMD_ARG_HOST_ARCH": "arm64",
+          "VSCMD_ARG_TGT_ARCH": "arm64"
+        }
+      }
     }
   },
   "pending": [
-    "Windows ARM64 paired fixture proof is running",
-    "Oldest-supported OS and production SDK provenance review",
-    "Warm caches and actual Studio qualification"
-  ]
+    "Oldest-supported OS/runtime and production SDK provenance review",
+    "Warm-cache timing/cost comparison",
+    "Actual Studio builds, tests, packaging and signing"
+  ],
+  "cleanup": {
+    "active_development_workers": 0,
+    "experiment_disks": 0,
+    "runner_registrations": 0,
+    "retained_trial_artifacts": 0,
+    "workflow": "disabled_manually",
+    "original_autoscaler": "remains paused",
+    "scope": "No permanent AWS resource was added by this qualification"
+  },
+  "collector_correction": "ARM artifact DELETE succeeded but immediate list briefly stayed stale. Independent list confirmed zero; bounded read-after-delete verification was added without rebuilding."
 }

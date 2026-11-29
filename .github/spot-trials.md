@@ -131,7 +131,7 @@ The native qualification rebuild uses all four hosted CPUs to reduce trial time.
 Its timing is separate from the existing two-job private-runner baseline. The
 Windows job is bounded to 40 minutes. AWS worker lifetime limits are unchanged;
 the operator uses `--qualify` only to extend observation after VM cleanup. No new
-AWS resource is introduced. Results remain pending until both paired runs pass.
+AWS resource is introduced. Both paired Windows runs passed; see the retained results below.
 
 A failed fixture can be checked again with `runner=artifact-windows`,
 `artifact_run=<original Spot run>` and the matching Windows target. Admission
@@ -152,11 +152,28 @@ imports matched. The successful proof is run `46263837332`, with helper
 The additional four-job native confirmation ran on Intel Xeon 8573C and took
 1041.437 s for program compilation; the earlier two-job timing baseline ran on
 AMD EPYC 9V45 and took 866.704 s. These remain separate samples, not a comparison
-of job-count performance on identical hardware. The ARM64 paired proof is
-running in `46265548660`; no ARM64 paired pass is claimed yet.
+of job-count performance on identical hardware. The ARM64 paired proof also passed in `46265548660`, with 32 matching named
+unit tests, nine fixtures, matching features/imports and verified CA cleanup.
 
 Fixture failures were diagnosed by replaying the same hash-checked artifact on
 public Windows runners, without new AWS workers. Fixes corrected strict X.509
 identifiers, Python SQLite handle closure, Windows TLS error classification,
 certificate-provider/noninteractive trust setup and console JSON encoding.
 No application source or expected functional outcomes were changed.
+
+Both Windows paired proofs are complete. ARM64 native confirmation used four
+Cobalt 100 cores and took 647.704 s for program compilation, versus 1297.265 s
+with two Cargo jobs in its earlier timing baseline. Confirmation rebuilds remain
+separate from the proposed compiler-free target validation route and its cost.
+All current trial artifacts and runner registrations are gone; the manual
+workflow and the original AWS autoscaler are disabled. Retained prototype
+infrastructure/storage remains unchanged. The collector now waits for a delayed
+post-delete artifact listing rather than treating its first stale response as
+a failed proof. No functional test was skipped or weakened for cleanup.
+
+This demonstrates the chosen Nu behavior on current native Windows x64/ARM64
+hosts. It is a basis for a Studio experiment, not full release qualification.
+Minimum OS/runtime support, SDK origin/licensing and Studio-specific tests,
+packaging/signing still need their own review. Warm-cache performance was not
+measured. The experimental ARM SDK bundle remains a third-party pinned input,
+not verified Microsoft download provenance.
