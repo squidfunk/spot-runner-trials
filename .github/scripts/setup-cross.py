@@ -76,11 +76,12 @@ if backend == 'clang':
     sysroot = str(roots[0])
     overlay = str(temporary/'msvc-headers.json')
     resource = Path(subprocess.check_output(['clang','-print-resource-dir'],text=True).strip())
-    neon = resource/'include/arm_neon.h'
-    if not neon.is_file():
-        raise SystemExit('Clang ARM NEON intrinsic header missing')
-    # GNU-style Clang must use its vector types rather than MSVC SIMD unions.
-    write_sdk_overlay(roots[0]/'include',Path(overlay),{'arm_neon.h':neon})
+    intrinsics = {name:resource/'include'/name
+                  for name in ['intrin.h','arm64intr.h','arm_neon.h']}
+    if not all(path.is_file() for path in intrinsics.values()):
+        raise SystemExit('Clang ARM intrinsic header missing')
+    # Keep Windows.h and NEON on Clang's types instead of mixing MSVC unions.
+    write_sdk_overlay(roots[0]/'include',Path(overlay),intrinsics)
     probe = temporary/'msvc-header-probe.c'
     probe.write_text('#include <Windows.h>\n#include <Shlwapi.h>\n#include <arm_neon.h>\n'
                      'uint8x16_t probe(uint8x16_t x) { return __builtin_shufflevector('
