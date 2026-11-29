@@ -1,0 +1,27 @@
+{
+  "visual_studio": 17,
+  "crt": "14.44.17.14",
+  "crt_package_version": "14.44.35220",
+  "sdk": "10.0.26100",
+  "package_manifest": {
+    "url": "https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668/VisualStudio.vsman",
+    "sha256": "d1d8109899558618035724949673f69f8c1b5704f542a2e76f31d87e425d5710",
+    "bytes": 17959942,
+    "channel_reported_sha256": "da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668"
+  },
+  "channel_item": {
+    "id": "Microsoft.VisualStudio.Manifests.VisualStudio",
+    "version": "17.14.37906.3",
+    "type": "Manifest",
+    "payloads": [
+      {
+        "fileName": "VisualStudio.vsman",
+        "sha256": "da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668",
+        "size": 30447538,
+        "url": "https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668/VisualStudio.vsman"
+      }
+    ]
+  },
+  "note": "xwin documents incorrect channel payload SHA-256 metadata. The actual HTTPS Microsoft manifest bytes are independently pinned here; SDK/CRT payload hashes are verified by xwin.",
+  "sdk_package_version": "10.0.26100.18"
+}

@@ -128,7 +128,7 @@ jobs:
     name: Run cross-compiled Windows artifacts
     needs: trial
     if: always() && github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk' && inputs.scenario == 'build' && startsWith(inputs.target, 'windows-') && (needs.trial.result == 'success' || inputs.runner == 'artifact-windows')
-    runs-on: ${{ inputs.target == 'windows-arm64' && 'windows-11-arm' || 'windows-2025' }}
+    runs-on: ${{ inputs.target == 'windows-arm64' && 'windows-11-arm' || 'windows-2022' }}
     timeout-minutes: ${{ inputs.qualify && 40 || 5 }}
     permissions:
       contents: read
@@ -138,7 +138,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          sparse-checkout: .github
       - name: Validate retained artifact source
         if: inputs.runner == 'artifact-windows'
         env:
@@ -155,11 +155,9 @@ jobs:
       - name: Run program and precompiled tests
         run: python .github/scripts/verify-windows.py
       - name: Preserve cross-built programs for comparison
-        if: inputs.qualify
         shell: pwsh
         run: Move-Item "$env:RUNNER_TEMP/windows-artifacts" "$env:RUNNER_TEMP/windows-cross-artifacts"
-      - name: Check program fixtures before native compilation
-        if: inputs.qualify
+      - name: Run program fixtures
         shell: pwsh
         run: python .github/scripts/qualify-windows.py --preflight
       - name: Checkout pinned Nushell

@@ -127,6 +127,15 @@ def qualify(preflight=False):
         for route in programs:
             if set(record['programs'][route]['version']['features'].split(', ')) != expected_features:
                 raise RuntimeError('Unexpected program features: '+route)
+        if preflight:
+            reference = json.loads((Path(__file__).resolve().parents[1]/'spot-trials-results.json').read_text())
+            baseline = reference['paired_proofs'][os.environ['BENCHMARK_TARGET']]
+            if reference['source'] != identity['source']:
+                raise RuntimeError('Native reference source does not match')
+            if record['programs']['cross']['imports'] != baseline['dll_imports']:
+                raise RuntimeError('DLL imports differ from the proven native reference')
+            record['native_reference_run'] = baseline['run']
+            record['native_reference_imports_match'] = True
 
         def check(name, script, expected=None, failure=False):
             outputs = {}

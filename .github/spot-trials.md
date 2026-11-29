@@ -177,3 +177,28 @@ Minimum OS/runtime support, SDK origin/licensing and Studio-specific tests,
 packaging/signing still need their own review. Warm-cache performance was not
 measured. The experimental ARM SDK bundle remains a third-party pinned input,
 not verified Microsoft download provenance.
+
+## Prepared Microsoft SDK and runtime-floor trial
+
+The next helper replaces the community ARM sysroot bundle with SDK/CRT files
+from Microsoft. `windows-sdk.json` pins the actual package-manifest bytes,
+VS 2022 CRT component 14.44.17.14 (package 14.44.35220), and SDK 10.0.26100
+(package 10.0.26100.18). The Microsoft channel advertises an incorrect manifest
+checksum, a behavior documented by upstream xwin; the independent actual-content
+SHA-256 in this lock is mandatory. Every SDK/CRT payload is checked by xwin
+against that locked manifest. No third-party SDK bundle fallback is used.
+
+The adapter seeds only the exact cache format inspected in pinned cargo-xwin
+0.24.2/xwin 0.10.0. Cache-key consistency, host/redirect restrictions and manifest
+content are checked before SDK setup. Its direct cache command stops on failure
+instead of retrying via a new mutable manifest. Cold trials reject pre-existing
+DONE markers. ARM GNU-Clang headers and libraries are assembled with symlinks;
+conflicting files cause failure, and vendor file contents remain unchanged.
+The existing case/Clang-intrinsic overlay and early C probe remain in use.
+
+Default Windows validation now runs the 32 unit tests and nine program fixtures
+without native compilation, and compares imports to the retained native proof.
+The x64 host is Windows Server 2022, matching Studio current CI; ARM remains
+Windows 11 ARM. This validates an existing CI floor, not every Windows 10 client
+build. Studio files were read only. Warm caches and SDK licensing conclusions
+remain outside this trial. Results are pending until both fresh builds pass.
