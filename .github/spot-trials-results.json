@@ -296,7 +296,7 @@
     }
   },
   "pending": [
-    "Oldest-supported OS/runtime and production SDK provenance review",
+    "Oldest-supported client OS/runtime and Microsoft SDK licensing review",
     "Warm-cache timing/cost comparison",
     "Actual Studio builds, tests, packaging and signing"
   ],
@@ -307,7 +307,556 @@
     "retained_trial_artifacts": 0,
     "workflow": "disabled_manually",
     "original_autoscaler": "remains paused",
-    "scope": "No permanent AWS resource was added by this qualification"
+    "scope": "No permanent AWS resource was added by this qualification",
+    "verified_at": "2026-11-29 14:17:45 UTC"
   },
-  "collector_correction": "ARM artifact DELETE succeeded but immediate list briefly stayed stale. Independent list confirmed zero; bounded read-after-delete verification was added without rebuilding."
+  "collector_correction": "ARM artifact DELETE succeeded but immediate list briefly stayed stale. Independent list confirmed zero; bounded read-after-delete verification was added without rebuilding.",
+  "microsoft_sdk_trials": {
+    "status": "passed",
+    "scope": "Pinned Nu source/Rust; Microsoft SDK payloads via locked manifest; existing Studio CI host versions, not oldest-client qualification; no native compilation repeated",
+    "targets": {
+      "windows-x64": {
+        "run": 46269661467,
+        "url": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46269661467",
+        "helper_commit": "edb3b970826a6d91d245bd450289874c539ec1b2",
+        "status": "passed",
+        "cross_setup": {
+          "tool": "cargo-xwin 0.24.2",
+          "setup_seconds": 173.301465394,
+          "target": "windows-x64",
+          "backend": "clang-cl",
+          "sysroot": null,
+          "sdk": {
+            "publisher": "Microsoft",
+            "manifest_url": "https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668/VisualStudio.vsman",
+            "manifest_sha256": "d1d8109899558618035724949673f69f8c1b5704f542a2e76f31d87e425d5710",
+            "lock_sha256": "ca1ba85ddd0c2f0e2cc1b6da436ef6cb8b1d41141985147adad40e87d8ebc9ae",
+            "crt": "14.44.17.14",
+            "crt_package_version": "14.44.35220",
+            "sdk": "10.0.26100",
+            "payload_names": [
+              "Microsoft.VC.14.44.17.14.CRT.Headers.base.vsix",
+              "Microsoft.VC.14.44.17.14.CRT.x64.Desktop.base.vsix",
+              "Microsoft.VC.14.44.17.14.CRT.x64.Store.base.vsix",
+              "Win11SDK_10.0.26100_headers.msi",
+              "Win11SDK_10.0.26100_libs_x86_64.msi",
+              "Win11SDK_10.0.26100_store_headers.msi",
+              "Win11SDK_10.0.26100_store_headers_onecoreuap.msi",
+              "Win11SDK_10.0.26100_store_libs.msi",
+              "Win11SDK_10.0.26100_uap_headers.msi",
+              "Win11SDK_10.0.26100_x64_headers.msi",
+              "Win11SDK_10.0.26100_x64_uap_headers.msi",
+              "ucrt.msi"
+            ],
+            "sdk_package_version": "10.0.26100.18"
+          },
+          "header_overlay": null,
+          "clang": "clang version 15.0.7 (AWS 15.0.7-3.amzn2023.0.4)"
+        },
+        "compile_seconds": 265.25495042,
+        "fetch_seconds": 7.830159694999992,
+        "test_compile_seconds": 10.88751954700001,
+        "cargo_jobs": 4,
+        "cache": false,
+        "worker_seconds": 539.359711,
+        "worker_cost_estimate_usd": 0.014389584388530862,
+        "request_to_observed_completion_seconds": 553.688519,
+        "native_validation_seconds": 24.0,
+        "private_pipeline_estimate_usd": 0.024389584388530863,
+        "native_private_baseline_estimate_usd": 0.16,
+        "estimated_saving_percent": 84.7565097571682,
+        "artifact_manifest": {
+          "source": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+          "target": "x86_64-pc-windows-msvc",
+          "version": "0.117.1",
+          "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+          "test_scope": "nu-utils library unit tests only; no integration tests or doctests",
+          "test_profile": "release with debug assertions enabled",
+          "sha256": {
+            "nu.exe": "7a052e9fe1df036be6de307565635694a7f9fda063840a34524276f72f3a039e",
+            "nu-utils-tests.exe": "adc46f8f140ac7f4c71fde0d6c1cd4e60f945917cf85748d552021228b219586"
+          }
+        },
+        "tests": {
+          "source": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+          "target": "x86_64-pc-windows-msvc",
+          "windows_host": "AMD64",
+          "program_version": "0.117.1",
+          "tests_listed": 32,
+          "tests_passed": 32,
+          "tests_ignored": 0,
+          "scope": "nu-utils library unit tests only; no integration tests or doctests",
+          "test_profile": "release with debug assertions enabled",
+          "compiler_invoked": false,
+          "signed": false
+        },
+        "program_validation": {
+          "source": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+          "target": "x86_64-pc-windows-msvc",
+          "kind": "cross fixture preflight",
+          "windows_host": "AMD64",
+          "windows_version": "Windows-2022Server-10.0.20348-SP0",
+          "status": "passed",
+          "programs": {
+            "cross": {
+              "sha256": "7a052e9fe1df036be6de307565635694a7f9fda063840a34524276f72f3a039e",
+              "version": {
+                "version": "0.117.1",
+                "major": 0,
+                "minor": 117,
+                "patch": 1,
+                "branch": "feature/spot-runner-trials",
+                "commit_hash": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+                "build_os": "linux-x86_64",
+                "build_target": "x86_64-pc-windows-msvc",
+                "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+                "rust_channel": "1.99.1-x86_64-unknown-linux-gnu",
+                "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27)",
+                "build_time": "2026-11-29 13:57:16 +00:00",
+                "build_rust_channel": "release",
+                "allocator": "standard",
+                "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
+                "installed_plugins": "",
+                "experimental_options": "example=false, dc-glob=false, reorder-cell-paths=true, pipefail=true, enforce-runtime-annotations=true, native-clip=true, cell-path-types=true"
+              },
+              "imports": {
+                "direct": [
+                  "advapi32.dll",
+                  "api-ms-win-core-synch-l1-2-0.dll",
+                  "bcrypt.dll",
+                  "bcryptprimitives.dll",
+                  "combase.dll",
+                  "crypt32.dll",
+                  "iphlpapi.dll",
+                  "kernel32.dll",
+                  "netapi32.dll",
+                  "ntdll.dll",
+                  "ole32.dll",
+                  "oleaut32.dll",
+                  "pdh.dll",
+                  "powrprof.dll",
+                  "psapi.dll",
+                  "secur32.dll",
+                  "shell32.dll",
+                  "user32.dll",
+                  "userenv.dll",
+                  "version.dll",
+                  "ws2_32.dll"
+                ],
+                "delay": []
+              }
+            }
+          },
+          "fixtures": [
+            {
+              "name": "pipeline",
+              "passed": true,
+              "outputs": {
+                "cross": 5
+              }
+            },
+            {
+              "name": "json",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "name": "Grüße 世界",
+                  "data": [
+                    1,
+                    null,
+                    true
+                  ]
+                }
+              }
+            },
+            {
+              "name": "csv",
+              "passed": true,
+              "outputs": {
+                "cross": [
+                  {
+                    "name": "beta",
+                    "n": 1
+                  },
+                  {
+                    "name": "alpha",
+                    "n": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "unicode file",
+              "passed": true,
+              "outputs": {
+                "cross": "Grüße 世界"
+              }
+            },
+            {
+              "name": "process arguments and failure",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "stdout": "[\"space value\", \"Grüße 世界\", \"quote\\\"arg\", \"amp&pipe|\"]",
+                  "stderr": "stderr fixture",
+                  "exit_code": 7
+                }
+              }
+            },
+            {
+              "name": "sqlite",
+              "passed": true,
+              "outputs": {
+                "cross": [
+                  {
+                    "name": "Grüße 世界",
+                    "n": 1
+                  },
+                  {
+                    "name": "beta",
+                    "n": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "tls untrusted rejection",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "exit_code": 1,
+                  "stderr": "Error: nu::shell::io::invalid_data\n\n  x I/O error\n   ,-[source:1:1]\n 1 | http get --max-time 5sec https://localhost:63933/ | to json --raw\n   : ^^^^|^^^\n   :     `-- Invalid data\n   `----\n\n"
+                }
+              }
+            },
+            {
+              "name": "tls trusted request",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "fixture": "tls",
+                  "ok": true
+                }
+              }
+            },
+            {
+              "name": "tls hostname rejection",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "exit_code": 1,
+                  "stderr": "Error: nu::shell::io::invalid_data\n\n  x I/O error\n   ,-[source:1:1]\n 1 | http get --max-time 5sec https://127.0.0.1:63933/ | to json --raw\n   : ^^^^|^^^\n   :     `-- Invalid data\n   `----\n\n"
+                }
+              }
+            }
+          ],
+          "compiler_invoked": false,
+          "scope": "Nine program fixtures plus feature/DLL review; not full integration or oldest-OS qualification",
+          "native_reference_run": 46263837332,
+          "native_reference_imports_match": true,
+          "fixtures_expected": 9,
+          "fixtures_passed": 9,
+          "test_ca_removed": true,
+          "test_ca_store": "LocalMachine/Root on disposable hosted VM"
+        },
+        "artifact_deleted": true,
+        "root_volumes_remaining": [],
+        "runner_registration_remaining": false
+      },
+      "windows-arm64": {
+        "run": 46271107758,
+        "url": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46271107758",
+        "helper_commit": "e4588dca03ae373db5cdecb4f30362099e20c807",
+        "status": "passed",
+        "cross_setup": {
+          "tool": "cargo-xwin 0.24.2",
+          "setup_seconds": 166.68399241199998,
+          "target": "windows-arm64",
+          "backend": "clang",
+          "sysroot": "/opt/actions-runner/_work/_temp/msvc-sysroot",
+          "sdk": {
+            "publisher": "Microsoft",
+            "manifest_url": "https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668/VisualStudio.vsman",
+            "manifest_sha256": "d1d8109899558618035724949673f69f8c1b5704f542a2e76f31d87e425d5710",
+            "lock_sha256": "ca1ba85ddd0c2f0e2cc1b6da436ef6cb8b1d41141985147adad40e87d8ebc9ae",
+            "crt": "14.44.17.14",
+            "crt_package_version": "14.44.35220",
+            "sdk": "10.0.26100",
+            "payload_names": [
+              "Microsoft.VC.14.44.17.14.CRT.Headers.base.vsix",
+              "Microsoft.VC.14.44.17.14.CRT.arm64.Desktop.base.vsix",
+              "Microsoft.VC.14.44.17.14.CRT.arm64.Store.base.vsix",
+              "Win11SDK_10.0.26100_arm64_headers.msi",
+              "Win11SDK_10.0.26100_arm64_uap_headers.msi",
+              "Win11SDK_10.0.26100_headers.msi",
+              "Win11SDK_10.0.26100_libs_aarch64.msi",
+              "Win11SDK_10.0.26100_store_headers.msi",
+              "Win11SDK_10.0.26100_store_headers_onecoreuap.msi",
+              "Win11SDK_10.0.26100_store_libs.msi",
+              "Win11SDK_10.0.26100_uap_headers.msi",
+              "ucrt.msi"
+            ],
+            "sdk_package_version": "10.0.26100.18",
+            "include_order": [
+              "crt/include",
+              "sdk/include/ucrt",
+              "sdk/include/um",
+              "sdk/include/shared",
+              "sdk/include/winrt"
+            ],
+            "shadowed_headers": [
+              {
+                "name": "sal.h",
+                "selected": "/opt/actions-runner/_work/_temp/xwin/xwin/crt/include/sal.h",
+                "selected_sha256": "cda06459ca38681800ce5e98703c66534c74a803aa652bd4bc2b3407dd45ed46",
+                "shadowed": "/opt/actions-runner/_work/_temp/xwin/xwin/sdk/include/shared/sal.h",
+                "shadowed_sha256": "a2b3ee38bc3b998d7162a38d1aa1c8d19eb3f72eea64eb5ee68fb6497b65e7f1"
+              }
+            ],
+            "sysroot_inventory": {
+              "sha256": "727e14aa038de8a014ce5e4b302f3fb5833008e1bc6e9419009411933b264a53",
+              "files": 5989
+            },
+            "sysroot": "/opt/actions-runner/_work/_temp/msvc-sysroot"
+          },
+          "header_overlay": "/opt/actions-runner/_work/_temp/msvc-headers.json",
+          "clang": "clang version 15.0.7 (AWS 15.0.7-3.amzn2023.0.4)"
+        },
+        "compile_seconds": 250.362289254,
+        "fetch_seconds": 8.507018154000008,
+        "test_compile_seconds": 10.884478285,
+        "cargo_jobs": 4,
+        "cache": false,
+        "worker_seconds": 523.385122,
+        "worker_cost_estimate_usd": 0.013963398131382717,
+        "request_to_observed_completion_seconds": 549.70102,
+        "native_validation_seconds": 41.0,
+        "private_pipeline_estimate_usd": 0.023963398131382718,
+        "native_private_baseline_estimate_usd": 0.26,
+        "estimated_saving_percent": 90.78330841100664,
+        "artifact_manifest": {
+          "source": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+          "target": "aarch64-pc-windows-msvc",
+          "version": "0.117.1",
+          "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+          "test_scope": "nu-utils library unit tests only; no integration tests or doctests",
+          "test_profile": "release with debug assertions enabled",
+          "sha256": {
+            "nu.exe": "a0fea754d8b11a60239ecaeb368cbc905a816788e3151bf73da1f2cf40e49f37",
+            "nu-utils-tests.exe": "083329b78208d608249ab349e896433834bce5a4043e7d382fbb13e3951445e1"
+          }
+        },
+        "tests": {
+          "source": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+          "target": "aarch64-pc-windows-msvc",
+          "windows_host": "ARM64",
+          "program_version": "0.117.1",
+          "tests_listed": 32,
+          "tests_passed": 32,
+          "tests_ignored": 0,
+          "scope": "nu-utils library unit tests only; no integration tests or doctests",
+          "test_profile": "release with debug assertions enabled",
+          "compiler_invoked": false,
+          "signed": false
+        },
+        "program_validation": {
+          "source": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+          "target": "aarch64-pc-windows-msvc",
+          "kind": "cross fixture preflight",
+          "windows_host": "ARM64",
+          "windows_version": "Windows-11-10.0.26200-SP0",
+          "status": "passed",
+          "programs": {
+            "cross": {
+              "sha256": "a0fea754d8b11a60239ecaeb368cbc905a816788e3151bf73da1f2cf40e49f37",
+              "version": {
+                "version": "0.117.1",
+                "major": 0,
+                "minor": 117,
+                "patch": 1,
+                "branch": "feature/spot-runner-trials",
+                "commit_hash": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+                "build_os": "linux-x86_64",
+                "build_target": "aarch64-pc-windows-msvc",
+                "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+                "rust_channel": "1.99.1-x86_64-unknown-linux-gnu",
+                "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27)",
+                "build_time": "2026-11-29 14:13:32 +00:00",
+                "build_rust_channel": "release",
+                "allocator": "standard",
+                "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
+                "installed_plugins": "",
+                "experimental_options": "example=false, dc-glob=false, reorder-cell-paths=true, pipefail=true, enforce-runtime-annotations=true, native-clip=true, cell-path-types=true"
+              },
+              "imports": {
+                "direct": [
+                  "advapi32.dll",
+                  "api-ms-win-core-synch-l1-2-0.dll",
+                  "api-ms-win-crt-convert-l1-1-0.dll",
+                  "api-ms-win-crt-filesystem-l1-1-0.dll",
+                  "api-ms-win-crt-heap-l1-1-0.dll",
+                  "api-ms-win-crt-locale-l1-1-0.dll",
+                  "api-ms-win-crt-math-l1-1-0.dll",
+                  "api-ms-win-crt-runtime-l1-1-0.dll",
+                  "api-ms-win-crt-stdio-l1-1-0.dll",
+                  "api-ms-win-crt-string-l1-1-0.dll",
+                  "api-ms-win-crt-time-l1-1-0.dll",
+                  "api-ms-win-crt-utility-l1-1-0.dll",
+                  "bcrypt.dll",
+                  "bcryptprimitives.dll",
+                  "combase.dll",
+                  "crypt32.dll",
+                  "iphlpapi.dll",
+                  "kernel32.dll",
+                  "netapi32.dll",
+                  "ntdll.dll",
+                  "ole32.dll",
+                  "oleaut32.dll",
+                  "pdh.dll",
+                  "powrprof.dll",
+                  "psapi.dll",
+                  "secur32.dll",
+                  "shell32.dll",
+                  "user32.dll",
+                  "userenv.dll",
+                  "vcruntime140.dll",
+                  "version.dll",
+                  "ws2_32.dll"
+                ],
+                "delay": []
+              }
+            }
+          },
+          "fixtures": [
+            {
+              "name": "pipeline",
+              "passed": true,
+              "outputs": {
+                "cross": 5
+              }
+            },
+            {
+              "name": "json",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "name": "Grüße 世界",
+                  "data": [
+                    1,
+                    null,
+                    true
+                  ]
+                }
+              }
+            },
+            {
+              "name": "csv",
+              "passed": true,
+              "outputs": {
+                "cross": [
+                  {
+                    "name": "beta",
+                    "n": 1
+                  },
+                  {
+                    "name": "alpha",
+                    "n": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "unicode file",
+              "passed": true,
+              "outputs": {
+                "cross": "Grüße 世界"
+              }
+            },
+            {
+              "name": "process arguments and failure",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "stdout": "[\"space value\", \"Grüße 世界\", \"quote\\\"arg\", \"amp&pipe|\"]",
+                  "stderr": "stderr fixture",
+                  "exit_code": 7
+                }
+              }
+            },
+            {
+              "name": "sqlite",
+              "passed": true,
+              "outputs": {
+                "cross": [
+                  {
+                    "name": "Grüße 世界",
+                    "n": 1
+                  },
+                  {
+                    "name": "beta",
+                    "n": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "tls untrusted rejection",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "exit_code": 1,
+                  "stderr": "Error: nu::shell::io::invalid_data\n\n  x I/O error\n   ,-[source:1:1]\n 1 | http get --max-time 5sec https://localhost:53913/ | to json --raw\n   : ^^^^|^^^\n   :     `-- Invalid data\n   `----\n\n"
+                }
+              }
+            },
+            {
+              "name": "tls trusted request",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "fixture": "tls",
+                  "ok": true
+                }
+              }
+            },
+            {
+              "name": "tls hostname rejection",
+              "passed": true,
+              "outputs": {
+                "cross": {
+                  "exit_code": 1,
+                  "stderr": "Error: nu::shell::io::invalid_data\n\n  x I/O error\n   ,-[source:1:1]\n 1 | http get --max-time 5sec https://127.0.0.1:53913/ | to json --raw\n   : ^^^^|^^^\n   :     `-- Invalid data\n   `----\n\n"
+                }
+              }
+            }
+          ],
+          "compiler_invoked": false,
+          "scope": "Nine program fixtures plus feature/DLL review; not full integration or oldest-OS qualification",
+          "native_reference_run": 46265548660,
+          "native_reference_imports_match": true,
+          "fixtures_expected": 9,
+          "fixtures_passed": 9,
+          "test_ca_removed": true,
+          "test_ca_store": "LocalMachine/Root on disposable hosted VM"
+        },
+        "artifact_deleted": true,
+        "root_volumes_remaining": [],
+        "runner_registration_remaining": false
+      }
+    },
+    "failed_attempts": [
+      {
+        "run": 46270492983,
+        "url": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46270492983",
+        "phase": "SDK setup before compilation",
+        "reason": "CRT and SDK sal.h differ; adapter now follows explicit cargo-xwin CRT-first include order and records shadowed headers",
+        "worker_cost_estimate_usd": 0.006547328434567901,
+        "cleanup_verified": true
+      }
+    ],
+    "all_attempts_worker_cost_estimate_usd": 0.034900310954481484,
+    "cost_scope": "Compute, 40 GiB gp3, public IPv4 and rounded Windows validation minutes at private rates. Public fork standard hosted jobs are free. Shared services, transfer and taxes excluded; failed attempt accounted separately.",
+    "offline_checks": "Six SDK integrity/layout tests, real Clang include-order fixture, actionlint",
+    "cleanup_checked_at": "2026-11-29 14:17:45 UTC"
+  }
 }

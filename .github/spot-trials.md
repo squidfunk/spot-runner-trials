@@ -15,7 +15,7 @@ architecture, runs the program version check and executes those precompiled
 tests. This initial 32-test proof is not a full Nushell integration-test,
 doctest, packaging or release qualification.
 
-## Current evidence
+## Initial cold-build evidence
 
 | Output target | Cross-build host | Program compilation | Native validation |
 | --- | --- | ---: | --- |
@@ -82,8 +82,8 @@ package/default features and release profile (`opt-level=3`, thin LTO, stripped
 debug information). Their separate library test builds enable debug assertions.
 No target CPU override is introduced by the harness. The native x64 version
 record confirms the expected default feature names, including SQLite and
-rustls TLS; the cross-built program's complete feature record is still to be
-captured and compared on its target host.
+rustls TLS. Both paired Windows proofs captured the cross-built feature record
+on target hardware and matched it to the corresponding native program.
 
 The source's `.cargo/config.toml` statically links the CRT for Windows x64 and
 sets its stack size. It has no equivalent Windows ARM64 override. Both routes
@@ -173,14 +173,14 @@ a failed proof. No functional test was skipped or weakened for cleanup.
 
 This demonstrates the chosen Nu behavior on current native Windows x64/ARM64
 hosts. It is a basis for a Studio experiment, not full release qualification.
-Minimum OS/runtime support, SDK origin/licensing and Studio-specific tests,
+Minimum client OS/runtime support, SDK licensing and Studio-specific tests,
 packaging/signing still need their own review. Warm-cache performance was not
-measured. The experimental ARM SDK bundle remains a third-party pinned input,
-not verified Microsoft download provenance.
+measured. These initial samples used a third-party ARM SDK bundle. The Microsoft
+SDK replacement below passed separately; original timing samples remain intact.
 
-## Prepared Microsoft SDK and runtime-floor trial
+## Microsoft SDK and CI runtime checkpoint
 
-The next helper replaces the community ARM sysroot bundle with SDK/CRT files
+The current helper replaces the community ARM sysroot bundle with SDK/CRT files
 from Microsoft. `windows-sdk.json` pins the actual package-manifest bytes,
 VS 2022 CRT component 14.44.17.14 (package 14.44.35220), and SDK 10.0.26100
 (package 10.0.26100.18). The Microsoft channel advertises an incorrect manifest
@@ -205,4 +205,26 @@ without native compilation, and compares imports to the retained native proof.
 The x64 host is Windows Server 2022, matching Studio current CI; ARM remains
 Windows 11 ARM. This validates an existing CI floor, not every Windows 10 client
 build. Studio files were read only. Warm caches and SDK licensing conclusions
-remain outside this trial. Results are pending until both fresh builds pass.
+remain outside this trial. Both fresh builds passed: x64 in run `46269661467`
+and ARM64 in `46271107758`. Each ran all 32 selected unit tests and nine program
+fixtures; imports matched its retained native reference and temporary CA trust
+was removed. No native program compilation was repeated.
+
+| Output | SDK/tool setup | Program compilation | Pipeline elapsed | Private pipeline estimate |
+| --- | ---: | ---: | ---: | ---: |
+| Windows x64 | 173.301 s | 265.255 s | 553.689 s | $0.0244 |
+| Windows ARM64 | 166.684 s | 250.362 s | 549.701 s | $0.0240 |
+
+Pipeline elapsed runs from the operator request through observed native checks;
+worker cleanup is also complete. Estimates include compute, 40 GiB gp3, public
+IPv4 and one rounded Windows validation minute at private rates. The native
+Windows checks took 24 s and 41 s respectively; these standard hosted jobs were
+free on this public fork. Shared services, transfer and taxes are excluded.
+Against the earlier native private-rate baselines, these samples save about 85%
+for x64 and 91% for ARM64. This is measured Nu scope, not a Studio forecast.
+
+The failed ARM SDK setup (`46270492983`) cost an estimated $0.0065 in worker
+usage and remains in the results. All three Microsoft SDK attempts used about
+$0.0349 of worker compute/storage/IPv4. No workers, trial disks/interfaces,
+registrations, active runs or retained artifacts remain. The workflow and
+original autoscaler are disabled. Retained infrastructure/storage is unchanged.
