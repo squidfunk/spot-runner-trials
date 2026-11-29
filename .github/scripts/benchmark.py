@@ -75,7 +75,11 @@ if selection != 'linux':
     environment.update(XWIN_ARCH='aarch64' if selection=='windows-arm64' else 'x86_64',
                        XWIN_CACHE_DIR=str(temporary/'xwin'))
 started = time.monotonic()
-subprocess.run(['cargo','fetch','--locked','--target',triple],cwd=source,env=environment,check=True)
+# Prefetch the full lockfile for the Windows wrapper's offline resolution.
+fetch = ['cargo','fetch','--locked']
+if selection == 'linux':
+    fetch += ['--target',triple]
+subprocess.run(fetch,cwd=source,env=environment,check=True)
 record['fetch_seconds'] = time.monotonic()-started
 prefix = ['cargo'] if selection=='linux' else [str(temporary/'cross-tools/bin/cargo-xwin')]
 command = [*prefix,'build','--release','--locked','--offline','-p','nu']
