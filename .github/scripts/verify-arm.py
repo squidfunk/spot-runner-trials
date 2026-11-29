@@ -45,7 +45,8 @@ if result.returncode or not summary or int(summary[1]) < 1 or int(summary[2]):
 record = {'source':manifest['source'],'target':manifest['target'],'linux_host':platform.machine(),
           'program_version':program.stdout.strip(),'tests_listed':count,
           'tests_passed':int(summary[1]),'tests_ignored':int(summary[3]),
-          'scope':manifest['test_scope'],'compiler_invoked':False}
+          'scope':manifest['test_scope'],'test_profile':manifest['test_profile'],
+          'compiler_invoked':False}
 print(json.dumps(record,indent=2),flush=True)
 with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as output:
     output.write('## Native Linux ARM64 artifact validation\n\n```json\n'+json.dumps(record,indent=2)+'\n```\n')

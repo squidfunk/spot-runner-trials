@@ -106,7 +106,9 @@ if selection=='linux':
 else:
     messages = temporary/'cross-test-build.jsonl'
     with messages.open('w') as output:
+        # nu-utils contains tests whose panic contract uses debug_assert!.
         code, elapsed, usage = timed([*prefix,'test','--no-run','--lib','--release','--locked','--offline',
+                                     '--config','profile.release.debug-assertions=true',
                                      '-p','nu-utils','--target',build_target,'--message-format=json-render-diagnostics'],
                                     'test-compile',output)
     record.update(test_compile_seconds=elapsed,test_compile_exit_code=code,test_resource_usage=usage)
@@ -132,6 +134,7 @@ else:
     shutil.copyfile(executables[0],destination/tests)
     manifest = {'source':revision,'target':triple,'version':'0.117.1','rust':record['rust'],
                 'test_scope':'nu-utils library unit tests only; no integration tests or doctests',
+                'test_profile':'release with debug assertions enabled',
                 'sha256':{name:hashlib.sha256((destination/name).read_bytes()).hexdigest()
                           for name in [program,tests]}}
     (destination/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
