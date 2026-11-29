@@ -10,6 +10,29 @@ import tarfile
 import time
 import urllib.request
 
+
+def write_sdk_overlay(include, output):
+    """Give Clang Windows-style header lookup without changing SDK contents."""
+    tree = {'type':'directory','name':str(include),'contents':[]}
+    directories = {():tree}
+    for path in sorted(include.rglob('*')):
+        if not path.is_file():
+            continue
+        parts = path.relative_to(include).parts
+        parent = tree
+        for index, part in enumerate(parts[:-1]):
+            key = parts[:index+1]
+            if key not in directories:
+                entry = {'type':'directory','name':part,'contents':[]}
+                parent['contents'].append(entry)
+                directories[key] = entry
+            parent = directories[key]
+        parent['contents'].append({'type':'file','name':parts[-1],
+                                   'external-contents':str(path.resolve())})
+    output.write_text(json.dumps({'version':0,'case-sensitive':False,
+                                  'use-external-names':False,'roots':[tree]}))
+
+
 selection = os.environ['BENCHMARK_TARGET']
 if selection not in {'windows-x64','windows-arm64'}:
     raise SystemExit('Expected a Windows cross-compilation target')
@@ -28,6 +51,7 @@ environment = {**os.environ,'XWIN_ARCH':'aarch64' if selection=='windows-arm64' 
 backend = 'clang' if selection=='windows-arm64' else 'clang-cl'
 sysroot = None
 digest = None
+overlay = None
 if backend == 'clang':
     # ring selects GNU-style Clang on Windows ARM64; its flags must match.
     url = ('https://github.com/trcrsired/windows-msvc-sysroot/releases/download/'
@@ -49,12 +73,20 @@ if backend == 'clang':
     if len(roots) != 1:
         raise SystemExit('Unexpected Windows MSVC sysroot layout')
     sysroot = str(roots[0])
+    overlay = str(temporary/'msvc-headers.json')
+    write_sdk_overlay(roots[0]/'include',Path(overlay))
+    probe = temporary/'msvc-header-probe.c'
+    probe.write_text('#include <Windows.h>\n#include <Shlwapi.h>\nint probe(void) { return sizeof(void*); }\n')
+    subprocess.run(['clang','--target=aarch64-pc-windows-msvc','-I',sysroot+'/include',
+                    '-ivfsoverlay',overlay,'-c',str(probe),
+                    '-o',str(temporary/'msvc-header-probe.obj')],check=True)
     archive.unlink()
 else:
     subprocess.run([str(venv/'bin/cargo-xwin'),'cache','xwin'],env=environment,check=True)
 version = subprocess.check_output([str(venv/'bin/cargo-xwin'),'--version'],text=True).strip()
 record = {'tool':version,'setup_seconds':time.monotonic()-started,'target':selection,
           'backend':backend,'sysroot':sysroot,'sysroot_sha256':digest,
+          'header_overlay':overlay,
           'clang':subprocess.check_output(['clang-cl','--version'],text=True).splitlines()[0]}
 (temporary/'cross-setup.json').write_text(json.dumps(record,indent=2)+'\n')
 print(json.dumps(record),flush=True)
