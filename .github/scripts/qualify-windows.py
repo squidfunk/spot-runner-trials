@@ -218,7 +218,8 @@ if __name__ == '__main__':
     if sys.argv[1:] not in ([], ['--preflight']):
         raise SystemExit('Usage: qualify-windows.py [--preflight]')
     record = qualify(preflight=sys.argv[1:] == ['--preflight'])
-    print(json.dumps(record, indent=2, ensure_ascii=False), flush=True)
+    # JSON escapes preserve Unicode data on legacy Windows console encodings.
+    print(json.dumps(record, indent=2), flush=True)
     with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as summary:
         summary.write('## Paired Windows program qualification\n\n```json\n'
                       +json.dumps(record, indent=2, ensure_ascii=False)+'\n```\n')
