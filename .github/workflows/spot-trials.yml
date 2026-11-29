@@ -6,7 +6,7 @@ on:
       runner:
         description: Compute for this trial
         type: choice
-        options: [hosted, spot]
+        options: [hosted, spot, hosted-windows]
         default: hosted
       scenario:
         description: Trial to execute
@@ -49,7 +49,7 @@ env:
 jobs:
   trial:
     name: Rust compilation trial
-    if: github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk'
+    if: github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk' && inputs.runner != 'hosted-windows'
     runs-on: ${{ fromJSON(inputs.runner == 'spot' && format('["zd-trial","zd-trial-{0}-{1}","zd-trial-{2}","zd-trial-{3}"]', github.run_id, github.run_attempt, inputs.architecture, inputs.target) || (inputs.architecture == 'arm64' && '["ubuntu-24.04-arm"]' || '["ubuntu-24.04"]')) }}
     timeout-minutes: 20
     permissions:
@@ -159,3 +159,37 @@ jobs:
           path: ${{ runner.temp }}/arm-artifacts/
       - name: Run program and precompiled tests
         run: python3 .github/scripts/verify-arm.py
+
+  native:
+    name: Native Windows compilation trial
+    if: github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk' && inputs.runner == 'hosted-windows' && inputs.scenario == 'build' && startsWith(inputs.target, 'windows-')
+    runs-on: ${{ inputs.target == 'windows-arm64' && 'windows-11-arm' || 'windows-2025' }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout trial
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Checkout pinned Nushell
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          path: source
+          persist-credentials: false
+      - name: Set up native MSVC
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: ${{ inputs.target == 'windows-arm64' && 'arm64' || 'x64' }}
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: 1.99.1
+      - name: Compile Nushell without caches
+        run: python .github/scripts/benchmark-windows.py
+      - name: Run program and precompiled tests
+        run: python .github/scripts/verify-windows.py
