@@ -140,3 +140,23 @@ Spot job with the exact host/output labels. Downloaded manifests/hashes and PE
 headers are checked again. This path creates no AWS worker and is used for
 harness diagnosis before another compilation. Successful retained artifacts are
 removed after their eventual proof.
+
+## Paired proof checkpoint
+
+[Retained results](spot-trials-results.json) record the completed native Windows
+baselines and x64 paired proof. Both x64 programs passed the same 32 named unit
+tests and nine program fixtures; actual default features and direct/delay DLL
+imports matched. The successful proof is run `46263837332`, with helper
+`0653e7b`. Its retained cross artifact was deleted after verification.
+
+The additional four-job native confirmation ran on Intel Xeon 8573C and took
+1041.437 s for program compilation; the earlier two-job timing baseline ran on
+AMD EPYC 9V45 and took 866.704 s. These remain separate samples, not a comparison
+of job-count performance on identical hardware. The ARM64 paired proof is
+running in `46265548660`; no ARM64 paired pass is claimed yet.
+
+Fixture failures were diagnosed by replaying the same hash-checked artifact on
+public Windows runners, without new AWS workers. Fixes corrected strict X.509
+identifiers, Python SQLite handle closure, Windows TLS error classification,
+certificate-provider/noninteractive trust setup and console JSON encoding.
+No application source or expected functional outcomes were changed.

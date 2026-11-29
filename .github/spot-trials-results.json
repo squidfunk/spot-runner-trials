@@ -1,0 +1,148 @@
+{
+  "source": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+  "rust": "1.99.1",
+  "scope": "Pinned Nu default-feature program; 32 nu-utils unit tests and nine CLI fixtures. Not full-suite, oldest-Windows, packaging or signing qualification.",
+  "cold_windows_comparisons": [
+    {
+      "target": "windows-x64",
+      "native_run": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46258559902",
+      "cross_run": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46252426837",
+      "native_compile_seconds": 866.704,
+      "native_job_seconds": 957.0,
+      "cross_compile_seconds": 279.659997459,
+      "cross_request_to_observed_completion_seconds": 568.001028,
+      "native_private_estimate_usd": 0.16,
+      "cross_private_estimate_usd": 0.02530253308121605,
+      "estimated_saving_percent": 84.18591682423997,
+      "scope": "Original matching 32-unit-test samples; qualification rebuilds are measured separately"
+    },
+    {
+      "target": "windows-arm64",
+      "native_run": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46259855425",
+      "cross_run": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46257157595",
+      "native_compile_seconds": 1297.2645551,
+      "native_job_seconds": 1512.0,
+      "cross_compile_seconds": 263.975776199,
+      "cross_request_to_observed_completion_seconds": 422.751274,
+      "native_private_estimate_usd": 0.26,
+      "cross_private_estimate_usd": 0.021212088171762344,
+      "estimated_saving_percent": 91.84150454932217,
+      "scope": "Original matching 32-unit-test samples; qualification rebuilds are measured separately"
+    }
+  ],
+  "paired_proofs": {
+    "windows-x64": {
+      "run": 46263837332,
+      "url": "https://github.com/squidfunk/spot-runner-trials/actions/runs/46263837332",
+      "helper_commit": "0653e7bf9457d4543c582bcb3a361c072f7559de",
+      "status": "passed",
+      "unit_tests_per_program": 32,
+      "unit_tests_ignored": 0,
+      "matched_unit_test_names": [
+        "module_path::tests::impl_allows_non_ascii_after_separator",
+        "module_path::tests::impl_panics_when_no_separator_exists - should panic",
+        "module_path::tests::impl_strips_first_segment",
+        "module_path::tests::macro_matches_module_path_suffix_here",
+        "module_path::tests::macro_matches_module_path_suffix_in_nested_module",
+        "nu_cow::tests::static_to_dynamic_roundtrip",
+        "quoting::tests::c1_controls_are_written_verbatim",
+        "quoting::tests::escape_quote_string_escapes_control_characters",
+        "quoting::tests::escape_quote_string_escapes_nul_as_backslash_zero",
+        "quoting::tests::escape_quote_string_still_escapes_quotes_and_backslashes",
+        "quoting::tests::needs_quoting_forces_a_nul_to_be_quoted",
+        "quoting::tests::needs_quoting_forces_control_characters_to_be_quoted",
+        "quoting::tests::raw_string_is_refused_when_the_value_has_a_nul",
+        "quoting::tests::raw_string_is_refused_when_the_value_has_control_characters",
+        "quoting::tests::raw_string_scales_hash_count_for_longer_sequences",
+        "quoting::tests::raw_string_uses_more_hashes_for_quote_hash_sequence",
+        "quoting::tests::raw_string_uses_more_hashes_when_content_starts_with_hash",
+        "quoting::tests::raw_string_uses_single_hash_when_safe",
+        "shared_cow::tests::try_into_owned_returns_shared_value_without_cloning",
+        "shared_cow::tests::try_into_owned_returns_unique_value",
+        "split_read::tests::all_empty",
+        "split_read::tests::complex_delimiter",
+        "split_read::tests::delimiter_spread_across_reads",
+        "split_read::tests::empty_delimiter - should panic",
+        "split_read::tests::simple",
+        "split_read::tests::with_empty_fields",
+        "strings::shared::tests::macro_works",
+        "strings::unique::tests::macro_works",
+        "sync::keyed_lazy_lock::tests::initializes_each_key_separately",
+        "sync::keyed_lazy_lock::tests::initializes_once_per_key",
+        "sync::keyed_lazy_lock::tests::initializes_once_with_concurrent_callers",
+        "sync::keyed_lazy_lock::tests::retains_value_address_after_rehash"
+      ],
+      "program_fixtures": [
+        "pipeline",
+        "json",
+        "csv",
+        "unicode file",
+        "process arguments and failure",
+        "sqlite",
+        "tls untrusted rejection",
+        "tls trusted request",
+        "tls hostname rejection"
+      ],
+      "features_match": true,
+      "dll_imports_match": true,
+      "dll_imports": {
+        "direct": [
+          "advapi32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "bcrypt.dll",
+          "bcryptprimitives.dll",
+          "combase.dll",
+          "crypt32.dll",
+          "iphlpapi.dll",
+          "kernel32.dll",
+          "netapi32.dll",
+          "ntdll.dll",
+          "ole32.dll",
+          "oleaut32.dll",
+          "pdh.dll",
+          "powrprof.dll",
+          "psapi.dll",
+          "secur32.dll",
+          "shell32.dll",
+          "user32.dll",
+          "userenv.dll",
+          "version.dll",
+          "ws2_32.dll"
+        ],
+        "delay": []
+      },
+      "programs": {
+        "native": {
+          "sha256": "6d1c928a005132d1db29ee09798ccc01348e8cbc938643963a8ffdd2b5603f1e",
+          "version": {
+            "version": "0.117.1",
+            "commit_hash": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+            "build_target": "x86_64-pc-windows-msvc",
+            "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+            "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
+            "allocator": "standard"
+          }
+        },
+        "cross": {
+          "sha256": "b4a0e44665b0764845833ed932452e3e46f5d5ad8b55e824024667b21a9425cf",
+          "version": {
+            "version": "0.117.1",
+            "commit_hash": "2141b6b6e14a43954914d61f981a02c183b1e10a",
+            "build_target": "x86_64-pc-windows-msvc",
+            "rust_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+            "features": "dap, default, lsp, mcp, network, plugin, rustls-tls, sqlite, trash-support",
+            "allocator": "standard"
+          }
+        }
+      },
+      "test_ca_removed": true,
+      "test_ca_store": "LocalMachine/Root on disposable hosted VM",
+      "retained_cross_artifact_deleted": true
+    }
+  },
+  "pending": [
+    "Windows ARM64 paired fixture proof is running",
+    "Oldest-supported OS and production SDK provenance review",
+    "Warm caches and actual Studio qualification"
+  ]
+}
