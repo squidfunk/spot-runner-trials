@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cold native Linux or Windows MSVC build of the same pinned Nushell source."""
+"""Cold native Linux or cross-target build of the same pinned Nushell source."""
 import hashlib
 import json
 import os
@@ -15,9 +15,11 @@ jobs = (os.cpu_count() or 1) if requested_jobs == 'all' else int(requested_jobs)
 if jobs < 1:
     raise SystemExit('Expected a positive Cargo job count')
 selection = os.environ.get('BENCHMARK_TARGET', 'linux')
-triples = {'windows-x64':'x86_64-pc-windows-msvc', 'windows-arm64':'aarch64-pc-windows-msvc'}
+triples = {'windows-x64':'x86_64-pc-windows-msvc', 'windows-arm64':'aarch64-pc-windows-msvc',
+           'linux-arm64':'aarch64-unknown-linux-gnu'}
 if selection not in {'linux', *triples}:
     raise SystemExit('Unsupported output target')
+windows = selection.startswith('windows-')
 machine = platform.machine().lower()
 expected = {'x64': {'x86_64','amd64'}, 'arm64': {'aarch64','arm64'}}[os.environ.get('BENCHMARK_ARCH','x64')]
 if machine not in expected:
@@ -72,19 +74,27 @@ record = {'source':revision, 'rust':capture('rustc','--version'),
           'cpu':cpu_description()}
 if selection != 'linux':
     record['cross_setup'] = json.loads((temporary/'cross-setup.json').read_text())
+if windows:
     environment.update(XWIN_ARCH='aarch64' if selection=='windows-arm64' else 'x86_64',
                        XWIN_CACHE_DIR=str(temporary/'xwin'))
+elif selection == 'linux-arm64':
+    environment.update(CARGO_ZIGBUILD_PYTHON_PATH=str(temporary/'cross-tools/bin/python'),
+                       CARGO_ZIGBUILD_CACHE_DIR=str(temporary/'zig-wrapper'),
+                       ZIG_GLOBAL_CACHE_DIR=str(temporary/'zig-global'),
+                       ZIG_LOCAL_CACHE_DIR=str(temporary/'zig-local'))
 started = time.monotonic()
-# Prefetch the full lockfile for the Windows wrapper's offline resolution.
+# Prefetch the full lockfile for cross wrappers' offline resolution.
 fetch = ['cargo','fetch','--locked']
 if selection == 'linux':
     fetch += ['--target',triple]
 subprocess.run(fetch,cwd=source,env=environment,check=True)
 record['fetch_seconds'] = time.monotonic()-started
-prefix = ['cargo'] if selection=='linux' else [str(temporary/'cross-tools/bin/cargo-xwin')]
+prefix = (['cargo'] if selection=='linux' else
+          [str(temporary/'cross-tools/bin'/('cargo-xwin' if windows else 'cargo-zigbuild'))])
+build_target = triple+'.2.34' if selection=='linux-arm64' else triple
 command = [*prefix,'build','--release','--locked','--offline','-p','nu']
 if selection != 'linux':
-    command += ['--target',triple]
+    command += ['--target',build_target]
 code, elapsed, usage = timed(command,'compile')
 record.update(compile_seconds=elapsed, exit_code=code, resource_usage=usage)
 if code:
@@ -94,10 +104,10 @@ if selection=='linux':
     subprocess.run([str(target/'release/nu'),'--no-config-file','-c','version | get version'],check=True)
     report(record)
 else:
-    messages = temporary/'windows-test-build.jsonl'
+    messages = temporary/'cross-test-build.jsonl'
     with messages.open('w') as output:
         code, elapsed, usage = timed([*prefix,'test','--no-run','--lib','--release','--locked','--offline',
-                                     '-p','nu-utils','--target',triple,'--message-format=json-render-diagnostics'],
+                                     '-p','nu-utils','--target',build_target,'--message-format=json-render-diagnostics'],
                                     'test-compile',output)
     record.update(test_compile_seconds=elapsed,test_compile_exit_code=code,test_resource_usage=usage)
     if code:
@@ -114,14 +124,16 @@ else:
             executables.append(Path(message['executable']))
     if len(executables)!=1:
         raise SystemExit('Expected exactly one nu-utils library test executable')
-    destination = temporary/'windows-artifacts'
+    destination = temporary/('windows-artifacts' if windows else 'arm-artifacts')
     destination.mkdir()
-    shutil.copyfile(target/triple/'release/nu.exe',destination/'nu.exe')
-    shutil.copyfile(executables[0],destination/'nu-utils-tests.exe')
+    program = 'nu.exe' if windows else 'nu'
+    tests = 'nu-utils-tests.exe' if windows else 'nu-utils-tests'
+    shutil.copyfile(target/triple/'release'/program,destination/program)
+    shutil.copyfile(executables[0],destination/tests)
     manifest = {'source':revision,'target':triple,'version':'0.117.1','rust':record['rust'],
                 'test_scope':'nu-utils library unit tests only; no integration tests or doctests',
                 'sha256':{name:hashlib.sha256((destination/name).read_bytes()).hexdigest()
-                          for name in ['nu.exe','nu-utils-tests.exe']}}
+                          for name in [program,tests]}}
     (destination/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     record['artifact_manifest'] = manifest
     report(record)

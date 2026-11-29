@@ -24,9 +24,9 @@ on:
         options: [x64, arm64]
         default: x64
       target:
-        description: Output target (Windows cross builds require Spot)
+        description: Output target (cross builds require Spot)
         type: choice
-        options: [linux, windows-x64, windows-arm64]
+        options: [linux, linux-arm64, windows-x64, windows-arm64]
         default: linux
 
 permissions: {}
@@ -71,7 +71,11 @@ jobs:
           TRIAL_RUNNER: ${{ inputs.runner }}
         run: |
           if [[ "$BENCHMARK_TARGET" != linux && "$TRIAL_RUNNER" != spot ]]; then
-            echo 'Windows cross builds require a prepared Spot host.' >&2
+            echo 'Cross builds require a prepared Spot host.' >&2
+            exit 1
+          fi
+          if [[ "$BENCHMARK_TARGET" == linux-arm64 && "$BENCHMARK_ARCH" != x64 ]]; then
+            echo 'The Linux ARM64 cross trial requires an x64 build host.' >&2
             exit 1
           fi
       - name: Set up Rust
@@ -79,10 +83,13 @@ jobs:
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: 1.99.1
-          targets: ${{ inputs.target == 'windows-x64' && 'x86_64-pc-windows-msvc' || inputs.target == 'windows-arm64' && 'aarch64-pc-windows-msvc' || '' }}
+          targets: ${{ inputs.target == 'windows-x64' && 'x86_64-pc-windows-msvc' || inputs.target == 'windows-arm64' && 'aarch64-pc-windows-msvc' || inputs.target == 'linux-arm64' && 'aarch64-unknown-linux-gnu' || '' }}
       - name: Prepare Windows cross toolchain
-        if: inputs.scenario == 'build' && inputs.target != 'linux'
+        if: inputs.scenario == 'build' && startsWith(inputs.target, 'windows-')
         run: python3 .github/scripts/setup-cross.py
+      - name: Prepare Linux ARM64 cross toolchain
+        if: inputs.scenario == 'build' && inputs.target == 'linux-arm64'
+        run: python3 .github/scripts/setup-arm.py
       - name: Compile Nushell without caches
         if: inputs.scenario == 'build'
         run: python3 .github/scripts/benchmark.py
@@ -93,11 +100,19 @@ jobs:
         if: inputs.scenario == 'silent'
         run: sleep 150
       - name: Upload cross-compiled executables
-        if: inputs.scenario == 'build' && inputs.target != 'linux'
+        if: inputs.scenario == 'build' && startsWith(inputs.target, 'windows-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-cross-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/windows-artifacts/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Upload cross-compiled ARM executables
+        if: inputs.scenario == 'build' && inputs.target == 'linux-arm64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-arm-cross-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arm-artifacts/
           retention-days: 1
           if-no-files-found: error
 
@@ -122,3 +137,25 @@ jobs:
           path: ${{ runner.temp }}/windows-artifacts/
       - name: Run program and precompiled tests
         run: python .github/scripts/verify-windows.py
+
+  arm:
+    name: Run cross-compiled Linux ARM64 artifacts
+    needs: trial
+    if: inputs.scenario == 'build' && inputs.target == 'linux-arm64'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout trial
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Download cross-compiled ARM executables
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-arm-cross-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arm-artifacts/
+      - name: Run program and precompiled tests
+        run: python3 .github/scripts/verify-arm.py
