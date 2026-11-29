@@ -11,8 +11,9 @@ import time
 import urllib.request
 
 
-def write_sdk_overlay(include, output):
+def write_sdk_overlay(include, output, overrides=None):
     """Give Clang Windows-style header lookup without changing SDK contents."""
+    overrides = overrides or {}
     tree = {'type':'directory','name':str(include),'contents':[]}
     directories = {():tree}
     for path in sorted(include.rglob('*')):
@@ -28,7 +29,7 @@ def write_sdk_overlay(include, output):
                 directories[key] = entry
             parent = directories[key]
         parent['contents'].append({'type':'file','name':parts[-1],
-                                   'external-contents':str(path.resolve())})
+                                   'external-contents':str(overrides.get(path.name,path).resolve())})
     output.write_text(json.dumps({'version':0,'case-sensitive':False,
                                   'use-external-names':False,'roots':[tree]}))
 
@@ -74,10 +75,18 @@ if backend == 'clang':
         raise SystemExit('Unexpected Windows MSVC sysroot layout')
     sysroot = str(roots[0])
     overlay = str(temporary/'msvc-headers.json')
-    write_sdk_overlay(roots[0]/'include',Path(overlay))
+    resource = Path(subprocess.check_output(['clang','-print-resource-dir'],text=True).strip())
+    neon = resource/'include/arm_neon.h'
+    if not neon.is_file():
+        raise SystemExit('Clang ARM NEON intrinsic header missing')
+    # GNU-style Clang must use its vector types rather than MSVC SIMD unions.
+    write_sdk_overlay(roots[0]/'include',Path(overlay),{'arm_neon.h':neon})
     probe = temporary/'msvc-header-probe.c'
-    probe.write_text('#include <Windows.h>\n#include <Shlwapi.h>\nint probe(void) { return sizeof(void*); }\n')
+    probe.write_text('#include <Windows.h>\n#include <Shlwapi.h>\n#include <arm_neon.h>\n'
+                     'uint8x16_t probe(uint8x16_t x) { return __builtin_shufflevector('
+                     'x,x,1,2,3,0,5,6,7,4,9,10,11,8,13,14,15,12); }\n')
     subprocess.run(['clang','--target=aarch64-pc-windows-msvc','-I',sysroot+'/include',
+                    '-I',sysroot+'/include/__msvc_vcruntime_intrinsics',
                     '-ivfsoverlay',overlay,'-c',str(probe),
                     '-o',str(temporary/'msvc-header-probe.obj')],check=True)
     archive.unlink()
