@@ -8,12 +8,16 @@ import subprocess
 import tempfile
 import time
 
+requested_jobs = os.environ.get('BENCHMARK_JOBS', 'all')
+jobs = (os.cpu_count() or 1) if requested_jobs == 'all' else int(requested_jobs)
+if jobs < 1:
+    raise SystemExit('Expected a positive Cargo job count')
 source = Path('source').resolve()
 temporary = Path(os.environ['RUNNER_TEMP'])
 home = Path(tempfile.mkdtemp(prefix='nushell-cargo-', dir=temporary))
 target = Path(tempfile.mkdtemp(prefix='nushell-target-', dir=temporary))
 environment = {**os.environ, 'CARGO_HOME':str(home), 'CARGO_TARGET_DIR':str(target),
-               'CARGO_INCREMENTAL':'0', 'CARGO_BUILD_JOBS':'2', 'SCCACHE_DISABLE':'1'}
+               'CARGO_INCREMENTAL':'0', 'CARGO_BUILD_JOBS':str(jobs), 'SCCACHE_DISABLE':'1'}
 for name in ['RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER']:
     environment.pop(name, None)
 
@@ -27,7 +31,7 @@ if revision != os.environ['SOURCE_REF']:
     raise SystemExit('Unexpected source revision')
 record = {'source':revision, 'rust':capture('rustc','--version'),
           'cargo':capture('cargo','--version'), 'architecture':platform.machine(),
-          'cpus':os.cpu_count(), 'cargo_jobs':2, 'cache':False,
+          'cpus':os.cpu_count(), 'cargo_jobs':jobs, 'cache':False,
           'os':Path('/etc/os-release').read_text(),
           'memory':next(line for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:')),
           'cpu':next(line for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name'))}

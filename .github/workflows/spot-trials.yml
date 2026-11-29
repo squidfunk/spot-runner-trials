@@ -13,6 +13,11 @@ on:
         type: choice
         options: [build, fail, silent]
         default: build
+      jobs:
+        description: Cargo compilation jobs
+        type: choice
+        options: [all, "2"]
+        default: all
 
 permissions: {}
 defaults:
@@ -27,7 +32,7 @@ env:
   SOURCE_REF: 2141b6b6e14a43954914d61f981a02c183b1e10a
   RUSTUP_TOOLCHAIN: 1.99.1
   CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "2"
+  BENCHMARK_JOBS: ${{ inputs.jobs || 'all' }}
 
 jobs:
   trial:
