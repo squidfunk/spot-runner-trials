@@ -63,8 +63,8 @@ def imports(path):
 
 
 def powershell(code, environment):
-    return subprocess.check_output(['powershell', '-NoProfile', '-NonInteractive',
-                                    '-Command', "$ErrorActionPreference='Stop'; "+code],
+    return subprocess.check_output(['pwsh', '-NoProfile', '-NonInteractive',
+                                    '-Command', "$ErrorActionPreference='Stop'; Import-Module Microsoft.PowerShell.Security; "+code],
                                    env=environment, text=True, encoding='utf-8', timeout=30).strip()
 
 
@@ -206,7 +206,7 @@ def qualify(preflight=False):
             server.server_close()
             thread.join(timeout=10)
             if installed:
-                powershell('Remove-Item ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT); if (Test-Path ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT)) { throw "CA cleanup failed" }', environment)
+                powershell('if (Test-Path ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT)) { Remove-Item ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT) }; if (Test-Path ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT)) { throw "CA cleanup failed" }', environment)
         record.update(status='passed', fixtures_expected=9, fixtures_passed=len(record['fixtures']),
                       test_ca_removed=True)
         if record['fixtures_passed'] != record['fixtures_expected']:
