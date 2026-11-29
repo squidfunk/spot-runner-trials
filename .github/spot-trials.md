@@ -26,7 +26,8 @@ doctest, packaging or release qualification.
 The native Linux ARM program compilation sample on four-core C8g was 308.079 s.
 These are single samples. The native GitHub Windows x64 baseline passed the
 same 32 tests: program compilation took 866.704 s and the complete job 957 s.
-The Windows ARM64 native baseline is being measured separately. SDK setup,
+The Windows ARM64 native baseline also passed the same 32 tests: compilation
+took 1297.265 s and the complete job 1512 s. SDK setup,
 dependency fetching, test compilation, artifact transfer and native execution
 are separate from the program compilation column.
 
@@ -131,3 +132,11 @@ Its timing is separate from the existing two-job private-runner baseline. The
 Windows job is bounded to 40 minutes. AWS worker lifetime limits are unchanged;
 the operator uses `--qualify` only to extend observation after VM cleanup. No new
 AWS resource is introduced. Results remain pending until both paired runs pass.
+
+A failed fixture can be checked again with `runner=artifact-windows`,
+`artifact_run=<original Spot run>` and the matching Windows target. Admission
+requires this fork, owner, branch, manual workflow, first attempt and a successful
+Spot job with the exact host/output labels. Downloaded manifests/hashes and PE
+headers are checked again. This path creates no AWS worker and is used for
+harness diagnosis before another compilation. Successful retained artifacts are
+removed after their eventual proof.

@@ -5,6 +5,7 @@ Only the Python standard library and the built executables run here. The TLS
 fixture temporarily trusts its public test CA in this runner's CurrentUser store.
 """
 import hashlib
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -133,7 +134,7 @@ def qualify(preflight=False):
                 result = run(route, script)
                 if failure:
                     if result.returncode == 0 or 'cert' not in result.stderr.lower() or result.stdout.strip():
-                        raise RuntimeError('Expected failure was not observed: '+name+' '+route)
+                        raise RuntimeError(f'{name} {route}: code={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}')
                     outputs[route] = {'exit_code': result.returncode,
                                       'stderr': result.stderr.replace(str(roots[route]), '<fixture>')}
                 else:
@@ -160,7 +161,7 @@ def qualify(preflight=False):
         check('sqlite', '[{name: "beta", n: 2} {name: "Grüße 世界", n: 1}] | into sqlite trial.db -t demo; open trial.db | query db "SELECT name, n FROM demo ORDER BY n" | to json --raw',
               [{'name': 'Grüße 世界', 'n': 1}, {'name': 'beta', 'n': 2}])
         for root in roots.values():
-            with sqlite3.connect(root/'trial.db') as database:
+            with closing(sqlite3.connect(root/'trial.db')) as database:
                 if database.execute('SELECT name, n FROM demo ORDER BY n').fetchall() != [('Grüße 世界', 1), ('beta', 2)]:
                     raise RuntimeError('SQLite side effect mismatch')
 

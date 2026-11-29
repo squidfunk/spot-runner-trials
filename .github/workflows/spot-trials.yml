@@ -6,7 +6,7 @@ on:
       runner:
         description: Compute for this trial
         type: choice
-        options: [hosted, spot, hosted-windows]
+        options: [hosted, spot, hosted-windows, artifact-windows]
         default: hosted
       scenario:
         description: Trial to execute
@@ -32,6 +32,10 @@ on:
         description: Compare native and cross-built Windows programs on one host
         type: boolean
         default: false
+      artifact_run:
+        description: Existing admitted Spot run for artifact-only Windows checks
+        type: string
+        default: ""
 
 permissions: {}
 defaults:
@@ -53,7 +57,7 @@ env:
 jobs:
   trial:
     name: Rust compilation trial
-    if: github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk' && inputs.runner != 'hosted-windows'
+    if: github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk' && (inputs.runner == 'hosted' || inputs.runner == 'spot')
     runs-on: ${{ fromJSON(inputs.runner == 'spot' && format('["zd-trial","zd-trial-{0}-{1}","zd-trial-{2}","zd-trial-{3}"]', github.run_id, github.run_attempt, inputs.architecture, inputs.target) || (inputs.architecture == 'arm64' && '["ubuntu-24.04-arm"]' || '["ubuntu-24.04"]')) }}
     timeout-minutes: 20
     permissions:
@@ -123,21 +127,30 @@ jobs:
   windows:
     name: Run cross-compiled Windows artifacts
     needs: trial
-    if: inputs.scenario == 'build' && startsWith(inputs.target, 'windows-')
+    if: always() && github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk' && inputs.scenario == 'build' && startsWith(inputs.target, 'windows-') && (needs.trial.result == 'success' || inputs.runner == 'artifact-windows')
     runs-on: ${{ inputs.target == 'windows-arm64' && 'windows-11-arm' || 'windows-2025' }}
     timeout-minutes: ${{ inputs.qualify && 40 || 5 }}
     permissions:
       contents: read
+      actions: read
     steps:
       - name: Checkout trial
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
+      - name: Validate retained artifact source
+        if: inputs.runner == 'artifact-windows'
+        env:
+          ARTIFACT_RUN: ${{ inputs.artifact_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/scripts/admit-artifact.py
       - name: Download cross-compiled executables
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: windows-cross-${{ github.run_id }}-${{ github.run_attempt }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.runner == 'artifact-windows' && inputs.artifact_run || github.run_id }}
+          name: windows-cross-${{ inputs.runner == 'artifact-windows' && inputs.artifact_run || github.run_id }}-${{ inputs.runner == 'artifact-windows' && '1' || github.run_attempt }}
           path: ${{ runner.temp }}/windows-artifacts/
       - name: Run program and precompiled tests
         run: python .github/scripts/verify-windows.py
