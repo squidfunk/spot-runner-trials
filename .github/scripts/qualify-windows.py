@@ -133,7 +133,9 @@ def qualify(preflight=False):
             for route in programs:
                 result = run(route, script)
                 if failure:
-                    if result.returncode == 0 or 'cert' not in result.stderr.lower() or result.stdout.strip():
+                    # Nu exposes Windows TLS rejection as an I/O InvalidData
+                    # diagnostic. Trust/hostname controls below establish cause.
+                    if result.returncode != 1 or 'nu::shell::io::invalid_data' not in result.stderr or result.stdout.strip():
                         raise RuntimeError(f'{name} {route}: code={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}')
                     outputs[route] = {'exit_code': result.returncode,
                                       'stderr': result.stderr.replace(str(roots[route]), '<fixture>')}
