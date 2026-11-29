@@ -2,7 +2,7 @@
 """Compare native and cross-built Nu programs on one disposable Windows host.
 
 Only the Python standard library and the built executables run here. The TLS
-fixture temporarily trusts its public test CA in this runner's CurrentUser store.
+fixture temporarily trusts its public test CA in this runner's LocalMachine store.
 """
 import hashlib
 from contextlib import closing
@@ -191,13 +191,13 @@ def qualify(preflight=False):
         environment.update(FIXTURE_CA=str(certs/'ca.pem'), FIXTURE_THUMBPRINT=thumbprint)
         installed = False
         try:
-            if powershell('Test-Path ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT)', environment) != 'False':
+            if powershell('Test-Path ("Cert:\\LocalMachine\\Root\\"+$env:FIXTURE_THUMBPRINT)', environment) != 'False':
                 raise RuntimeError('Test CA already exists; refusing to change prior trust')
             url = f'https://localhost:{server.server_port}/'
             check('tls untrusted rejection', f'http get --max-time 5sec {url} | to json --raw', failure=True)
             # Set before import so cleanup also runs after a partial PowerShell failure.
             installed = True
-            if powershell('(Import-Certificate -FilePath $env:FIXTURE_CA -CertStoreLocation Cert:\\CurrentUser\\Root).Thumbprint', environment) != thumbprint:
+            if powershell('(Import-Certificate -FilePath $env:FIXTURE_CA -CertStoreLocation Cert:\\LocalMachine\\Root).Thumbprint', environment) != thumbprint:
                 raise RuntimeError('Unexpected test CA import')
             check('tls trusted request', f'http get --max-time 5sec {url} | to json --raw', {'fixture': 'tls', 'ok': True})
             check('tls hostname rejection', f'http get --max-time 5sec https://127.0.0.1:{server.server_port}/ | to json --raw', failure=True)
@@ -206,9 +206,9 @@ def qualify(preflight=False):
             server.server_close()
             thread.join(timeout=10)
             if installed:
-                powershell('if (Test-Path ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT)) { Remove-Item ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT) }; if (Test-Path ("Cert:\\CurrentUser\\Root\\"+$env:FIXTURE_THUMBPRINT)) { throw "CA cleanup failed" }', environment)
+                powershell('if (Test-Path ("Cert:\\LocalMachine\\Root\\"+$env:FIXTURE_THUMBPRINT)) { Remove-Item ("Cert:\\LocalMachine\\Root\\"+$env:FIXTURE_THUMBPRINT) }; if (Test-Path ("Cert:\\LocalMachine\\Root\\"+$env:FIXTURE_THUMBPRINT)) { throw "CA cleanup failed" }', environment)
         record.update(status='passed', fixtures_expected=9, fixtures_passed=len(record['fixtures']),
-                      test_ca_removed=True)
+                      test_ca_removed=True, test_ca_store='LocalMachine/Root on disposable hosted VM')
         if record['fixtures_passed'] != record['fixtures_expected']:
             raise RuntimeError('Unexpected fixture count')
     return record

@@ -122,7 +122,7 @@ The fixtures check pipelines, JSON, CSV, Unicode file contents, subprocess
 arguments/stdout/stderr/exit codes, SQLite contents, and TLS rejection of an
 untrusted certificate, acceptance after explicit trust and hostname rejection.
 TLS uses a loopback server and a public test certificate/key, with temporary
-CurrentUser trust removed afterward. No external test website is involved.
+LocalMachine trust removed afterward. No external test website is involved.
 The scripts also compare actual target/source/default features and record direct
 and delay-load DLL imports. Import lists may differ between compiler toolchains;
 oldest-supported Windows compatibility still requires separate target testing.
