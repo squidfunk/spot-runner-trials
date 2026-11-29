@@ -77,6 +77,9 @@ if selection != 'linux':
 if windows:
     environment.update(XWIN_ARCH='aarch64' if selection=='windows-arm64' else 'x86_64',
                        XWIN_CACHE_DIR=str(temporary/'xwin'))
+    if selection == 'windows-arm64':
+        environment.update(XWIN_CROSS_COMPILER=record['cross_setup']['backend'],
+                           XWIN_MSVC_SYSROOT=record['cross_setup']['sysroot'])
 elif selection == 'linux-arm64':
     environment.update(CARGO_ZIGBUILD_PYTHON_PATH=str(temporary/'cross-tools/bin/python'),
                        CARGO_ZIGBUILD_CACHE_DIR=str(temporary/'zig-wrapper'),
