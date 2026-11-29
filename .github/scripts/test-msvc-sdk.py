@@ -61,6 +61,23 @@ class SdkTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Conflicting SDK file'):
                 msvc_sdk.merge_tree(b, out)
 
+    def test_header_precedence_keeps_both_vendor_inputs_and_records_selection(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            crt, sdk, out = root/'crt', root/'sdk', root/'include'
+            crt.mkdir(); sdk.mkdir()
+            (crt/'sal.h').write_text('CRT header')
+            (sdk/'sal.h').write_text('SDK header')
+            shadowed = []
+            msvc_sdk.merge_tree(crt, out, shadowed)
+            msvc_sdk.merge_tree(sdk, out, shadowed)
+            self.assertEqual((out/'sal.h').read_text(), 'CRT header')
+            self.assertEqual((sdk/'sal.h').read_text(), 'SDK header')
+            self.assertEqual(len(shadowed), 1)
+            self.assertEqual(shadowed[0]['selected'], str((crt/'sal.h').resolve()))
+            self.assertEqual(shadowed[0]['shadowed'], str((sdk/'sal.h').resolve()))
+            self.assertNotEqual(shadowed[0]['selected_sha256'], shadowed[0]['shadowed_sha256'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -41,8 +41,8 @@ def fetch_manifest(lock):
     return data
 
 
-def merge_tree(source, destination):
-    """Union original files without editing bytes or hiding conflicting names."""
+def merge_tree(source, destination, shadowed=None):
+    """Link original files; record ordered header lookup, reject library conflicts."""
     if not source.is_dir():
         raise RuntimeError('Missing SDK input directory: '+str(source))
     for path in sorted(source.rglob('*')):
@@ -51,7 +51,13 @@ def merge_tree(source, destination):
         output = destination/path.relative_to(source)
         if output.exists():
             if output.read_bytes() != path.read_bytes():
-                raise RuntimeError('Conflicting SDK file: '+str(output.relative_to(destination)))
+                if shadowed is None:
+                    raise RuntimeError('Conflicting SDK file: '+str(output.relative_to(destination)))
+                shadowed.append({'name': str(output.relative_to(destination)),
+                                 'selected': str(output.resolve()),
+                                 'selected_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
+                                 'shadowed': str(path.resolve()),
+                                 'shadowed_sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
             continue
         output.parent.mkdir(parents=True, exist_ok=True)
         output.symlink_to(path.resolve())
@@ -110,9 +116,16 @@ def prepare(temporary, cargo_xwin, architecture):
     if architecture == 'aarch64':
         root = temporary/'msvc-sysroot'
         include = root/'include'
-        for folder in [sdk/'crt/include', sdk/'sdk/include/ucrt', sdk/'sdk/include/shared',
-                       sdk/'sdk/include/um', sdk/'sdk/include/winrt', sdk/'sdk/include/cppwinrt']:
-            merge_tree(folder, include)
+        # Match pinned cargo-xwin's clang-cl include search order. Its GNU-Clang
+        # backend needs one facade; originals remain in separate SDK directories.
+        # CRT/SDK both ship sal.h: preserve first-match semantics with evidence,
+        # rather than rejecting a valid SDK or overwriting a vendor file.
+        order = ['crt/include', 'sdk/include/ucrt', 'sdk/include/um',
+                 'sdk/include/shared', 'sdk/include/winrt']
+        shadowed = []
+        for folder in order:
+            merge_tree(sdk/folder, include, shadowed)
+        record.update(include_order=order, shadowed_headers=shadowed)
         libraries = root/'lib/aarch64-unknown-windows-msvc'
         for folder in [sdk/'crt/lib/aarch64', sdk/'sdk/lib/um/aarch64',
                        sdk/'sdk/lib/ucrt/aarch64']:

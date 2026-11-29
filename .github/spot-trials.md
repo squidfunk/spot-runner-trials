@@ -193,7 +193,11 @@ The adapter seeds only the exact cache format inspected in pinned cargo-xwin
 content are checked before SDK setup. Its direct cache command stops on failure
 instead of retrying via a new mutable manifest. Cold trials reject pre-existing
 DONE markers. ARM GNU-Clang headers and libraries are assembled with symlinks;
-conflicting files cause failure, and vendor file contents remain unchanged.
+headers follow cargo-xwin's CRT/UCRT/UM/shared/WinRT search order, with differing
+shadowed headers and their hashes recorded. Library conflicts cause failure,
+and vendor file contents remain unchanged. The first ARM setup correctly stopped
+at the CRT/SDK `sal.h` collision; the adapter now models ordered header lookup
+instead of treating that legitimate duplicate as a corrupt SDK.
 The existing case/Clang-intrinsic overlay and early C probe remain in use.
 
 Default Windows validation now runs the 32 unit tests and nine program fixtures
