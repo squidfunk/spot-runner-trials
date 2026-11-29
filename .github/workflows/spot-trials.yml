@@ -18,6 +18,16 @@ on:
         type: choice
         options: [all, "2"]
         default: all
+      architecture:
+        description: Linux build host architecture
+        type: choice
+        options: [x64, arm64]
+        default: x64
+      target:
+        description: Output target (Windows cross builds require Spot)
+        type: choice
+        options: [linux, windows-x64, windows-arm64]
+        default: linux
 
 permissions: {}
 defaults:
@@ -33,12 +43,14 @@ env:
   RUSTUP_TOOLCHAIN: 1.99.1
   CARGO_INCREMENTAL: "0"
   BENCHMARK_JOBS: ${{ inputs.jobs || 'all' }}
+  BENCHMARK_ARCH: ${{ inputs.architecture || 'x64' }}
+  BENCHMARK_TARGET: ${{ inputs.target || 'linux' }}
 
 jobs:
   trial:
     name: Rust compilation trial
     if: github.repository == 'squidfunk/spot-runner-trials' && github.actor == 'squidfunk'
-    runs-on: ${{ fromJSON(inputs.runner == 'spot' && format('["zd-trial","zd-trial-{0}-{1}"]', github.run_id, github.run_attempt) || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON(inputs.runner == 'spot' && format('["zd-trial","zd-trial-{0}-{1}","zd-trial-{2}","zd-trial-{3}"]', github.run_id, github.run_attempt, inputs.architecture, inputs.target) || (inputs.architecture == 'arm64' && '["ubuntu-24.04-arm"]' || '["ubuntu-24.04"]')) }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -54,11 +66,23 @@ jobs:
           ref: ${{ env.SOURCE_REF }}
           path: source
           persist-credentials: false
+      - name: Validate target selection
+        env:
+          TRIAL_RUNNER: ${{ inputs.runner }}
+        run: |
+          if [[ "$BENCHMARK_TARGET" != linux && "$TRIAL_RUNNER" != spot ]]; then
+            echo 'Windows cross builds require a prepared Spot host.' >&2
+            exit 1
+          fi
       - name: Set up Rust
         if: inputs.scenario == 'build'
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: 1.99.1
+          targets: ${{ inputs.target == 'windows-x64' && 'x86_64-pc-windows-msvc' || inputs.target == 'windows-arm64' && 'aarch64-pc-windows-msvc' || '' }}
+      - name: Prepare Windows cross toolchain
+        if: inputs.scenario == 'build' && inputs.target != 'linux'
+        run: python3 .github/scripts/setup-cross.py
       - name: Compile Nushell without caches
         if: inputs.scenario == 'build'
         run: python3 .github/scripts/benchmark.py
@@ -68,3 +92,33 @@ jobs:
       - name: Silent active job
         if: inputs.scenario == 'silent'
         run: sleep 150
+      - name: Upload cross-compiled executables
+        if: inputs.scenario == 'build' && inputs.target != 'linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-cross-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/windows-artifacts/
+          retention-days: 1
+          if-no-files-found: error
+
+  windows:
+    name: Run cross-compiled Windows artifacts
+    needs: trial
+    if: inputs.scenario == 'build' && startsWith(inputs.target, 'windows-')
+    runs-on: ${{ inputs.target == 'windows-arm64' && 'windows-11-arm' || 'windows-2025' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout trial
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Download cross-compiled executables
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-cross-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/windows-artifacts/
+      - name: Run program and precompiled tests
+        run: python .github/scripts/verify-windows.py
