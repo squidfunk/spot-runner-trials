@@ -24,9 +24,11 @@ doctest, packaging or release qualification.
 | Windows ARM64 | Linux x64, four-core C8a | 263.976 s | Program smoke and 32/32 tests passed |
 
 The native Linux ARM program compilation sample on four-core C8g was 308.079 s.
-These are single samples. A native GitHub Windows compilation baseline has not
-been measured. SDK setup, dependency fetching, test compilation, artifact transfer
-and native execution are separate from the program compilation column.
+These are single samples. The native GitHub Windows x64 baseline passed the
+same 32 tests: program compilation took 866.704 s and the complete job 957 s.
+The Windows ARM64 native baseline is being measured separately. SDK setup,
+dependency fetching, test compilation, artifact transfer and native execution
+are separate from the program compilation column.
 
 The Windows ARM64 executable also passed an independent check for its ARM64 PE
 header, icon/group-icon and version resources. The resource-helper prefix warning
@@ -72,6 +74,25 @@ tested, packaged or signed.
    reproducible runtime regressions before adopting a route. Preserve hashes,
    manifests and test receipts, then remove temporary output and compute.
 
+## Input and runtime review
+
+Both Windows routes use the same pinned source and lockfile, Rust release,
+package/default features and release profile (`opt-level=3`, thin LTO, stripped
+debug information). Their separate library test builds enable debug assertions.
+No target CPU override is introduced by the harness. The native x64 version
+record confirms the expected default feature names, including SQLite and
+rustls TLS; the cross-built program's complete feature record is still to be
+captured and compared on its target host.
+
+The source's `.cargo/config.toml` statically links the CRT for Windows x64 and
+sets its stack size. It has no equivalent Windows ARM64 override. Both routes
+inherit these same source settings, but dependency imports, runtime library
+availability and supported Windows versions still need explicit comparison.
+Successful execution on one current hosted Windows image proves only that image.
+The root build script chooses Windows resources using Cargo's output target OS
+and architecture. The different MSVC/Clang SDK implementations remain part of
+the qualification contract rather than an assumption of identical output.
+
 ## Test transfer limits
 
 The [Nu integration harness](../crates/nu-test-support/src/harness/mod.rs) needs a
@@ -87,3 +108,26 @@ and [nextest build/run archives](https://nexte.st/docs/ci-features/archiving/)
 provide reference mechanisms. A nextest migration is optional for the initial
 small fixture comparison. Packaging/signing and other operating systems require
 their own native validation before release adoption.
+
+## Paired Windows fixture trial
+
+The optional `qualify=true` Spot input retains the existing cross-built unit-test
+check, then rebuilds the same source natively on that Windows host and runs both
+programs against nine shared fixtures. Both unit-test executables must still pass
+all 32 selected tests. A cross-program-only fixture preflight runs before the
+long native compilation; it is labeled separately and is not a paired proof.
+
+The fixtures check pipelines, JSON, CSV, Unicode file contents, subprocess
+arguments/stdout/stderr/exit codes, SQLite contents, and TLS rejection of an
+untrusted certificate, acceptance after explicit trust and hostname rejection.
+TLS uses a loopback server and a public test certificate/key, with temporary
+CurrentUser trust removed afterward. No external test website is involved.
+The scripts also compare actual target/source/default features and record direct
+and delay-load DLL imports. Import lists may differ between compiler toolchains;
+oldest-supported Windows compatibility still requires separate target testing.
+
+The native qualification rebuild uses all four hosted CPUs to reduce trial time.
+Its timing is separate from the existing two-job private-runner baseline. The
+Windows job is bounded to 40 minutes. AWS worker lifetime limits are unchanged;
+the operator uses `--qualify` only to extend observation after VM cleanup. No new
+AWS resource is introduced. Results remain pending until both paired runs pass.

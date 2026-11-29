@@ -19,7 +19,7 @@ on:
         options: [all, "2"]
         default: all
       architecture:
-        description: Linux build host architecture
+        description: Build host architecture
         type: choice
         options: [x64, arm64]
         default: x64
@@ -28,6 +28,10 @@ on:
         type: choice
         options: [linux, linux-arm64, windows-x64, windows-arm64]
         default: linux
+      qualify:
+        description: Compare native and cross-built Windows programs on one host
+        type: boolean
+        default: false
 
 permissions: {}
 defaults:
@@ -121,7 +125,7 @@ jobs:
     needs: trial
     if: inputs.scenario == 'build' && startsWith(inputs.target, 'windows-')
     runs-on: ${{ inputs.target == 'windows-arm64' && 'windows-11-arm' || 'windows-2025' }}
-    timeout-minutes: 5
+    timeout-minutes: ${{ inputs.qualify && 40 || 5 }}
     permissions:
       contents: read
     steps:
@@ -137,6 +141,46 @@ jobs:
           path: ${{ runner.temp }}/windows-artifacts/
       - name: Run program and precompiled tests
         run: python .github/scripts/verify-windows.py
+      - name: Preserve cross-built programs for comparison
+        if: inputs.qualify
+        shell: pwsh
+        run: Move-Item "$env:RUNNER_TEMP/windows-artifacts" "$env:RUNNER_TEMP/windows-cross-artifacts"
+      - name: Check program fixtures before native compilation
+        if: inputs.qualify
+        shell: pwsh
+        run: python .github/scripts/qualify-windows.py --preflight
+      - name: Checkout pinned Nushell
+        if: inputs.qualify
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          path: source
+          persist-credentials: false
+      - name: Set up native MSVC
+        if: inputs.qualify
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: ${{ inputs.target == 'windows-arm64' && 'arm64' || 'x64' }}
+      - name: Set up native Rust
+        if: inputs.qualify
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: 1.99.1
+      - name: Compile matching native program without caches
+        if: inputs.qualify
+        shell: pwsh
+        env:
+          BENCHMARK_JOBS: all
+          BENCHMARK_ARCH: ${{ inputs.target == 'windows-arm64' && 'arm64' || 'x64' }}
+        run: python .github/scripts/benchmark-windows.py
+      - name: Run native program and precompiled tests
+        if: inputs.qualify
+        shell: pwsh
+        run: python .github/scripts/verify-windows.py
+      - name: Compare native and cross-built program behavior
+        if: inputs.qualify
+        shell: pwsh
+        run: python .github/scripts/qualify-windows.py
 
   arm:
     name: Run cross-compiled Linux ARM64 artifacts
